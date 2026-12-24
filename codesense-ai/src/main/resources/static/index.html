@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeSense AI | Intelligent Code Review</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #080d1b;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0b1120;
+            border-bottom: 1px solid #202940;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .logo span, .hero h1 span {
+            color: #a78bfa;
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            color: #aab4c8;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-button {
+            background: #7c3aed;
+            color: white;
+            padding: 11px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 80px 20px 50px;
+        }
+
+        .tag {
+            display: inline-block;
+            color: #c4b5fd;
+            background: #241849;
+            border: 1px solid #49317c;
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(34px, 5vw, 54px);
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            color: #9ca9bd;
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .review-card {
+            background: #111a2e;
+            border: 1px solid #27344e;
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+        }
+
+        .section-heading p {
+            color: #8e9bb1;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .status {
+            color: #4ade80;
+            font-size: 12px;
+        }
+
+        .editor-toolbar {
+            background: #0b1222;
+            padding: 15px;
+            border: 1px solid #2b3851;
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-toolbar span {
+            color: #aab4c8;
+            font-size: 13px;
+        }
+
+        select {
+            background: #18243a;
+            color: white;
+            border: 1px solid #394966;
+            padding: 9px 12px;
+            border-radius: 6px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: #080e1c;
+            color: #d6deeb;
+            border: 1px solid #2b3851;
+            padding: 22px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            resize: vertical;
+            outline: none;
+            border-radius: 0 0 10px 10px;
+        }
+
+        textarea:focus {
+            border-color: #8b5cf6;
+        }
+
+        .action-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 22px;
+        }
+
+        .hint {
+            color: #8794aa;
+            font-size: 12px;
+        }
+
+        .review-button {
+            background: linear-gradient(135deg, #7c3aed, #5b5bd6);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .review-button:hover {
+            opacity: 0.9;
+        }
+
+        .review-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Analysis result area */
+
+        .result-card {
+            margin-top: 25px;
+            padding: 25px;
+            background: #0b1222;
+            border: 1px solid #293650;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-card h3 {
+            margin-bottom: 20px;
+            color: #c4b5fd;
+            font-size: 21px;
+        }
+
+        .result-content {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .result-content h1,
+        .result-content h2,
+        .result-content h3,
+        .result-content h4 {
+            color: #c4b5fd;
+            margin: 25px 0 12px;
+            line-height: 1.4;
+        }
+
+        .result-content h1 {
+            font-size: 23px;
+        }
+
+        .result-content h2 {
+            font-size: 19px;
+        }
+
+        .result-content h3 {
+            font-size: 16px;
+        }
+
+        .result-content p {
+            margin-bottom: 15px;
+        }
+
+        .result-content ul,
+        .result-content ol {
+            padding-left: 25px;
+            margin: 12px 0 20px;
+        }
+
+        .result-content li {
+            margin-bottom: 8px;
+        }
+
+        .result-content strong {
+            color: #ffffff;
+        }
+
+        .result-content code {
+            background: #202b43;
+            color: #86efac;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+        }
+
+        .result-content pre {
+            background: #080d1b;
+            border: 1px solid #293650;
+            padding: 18px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0 20px;
+        }
+
+        .result-content pre code {
+            background: transparent;
+            padding: 0;
+            color: #d6deeb;
+            line-height: 1.7;
+        }
+
+        .result-content blockquote {
+            border-left: 3px solid #8b5cf6;
+            padding: 10px 15px;
+            margin: 15px 0;
+            background: #151d31;
+            color: #aab4c8;
+        }
+
+        .result-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0 22px;
+            display: block;
+            overflow-x: auto;
+        }
+
+        .result-content th,
+        .result-content td {
+            border: 1px solid #34425c;
+            padding: 11px;
+            text-align: left;
+            min-width: 110px;
+        }
+
+        .result-content th {
+            background: #202b43;
+            color: #c4b5fd;
+        }
+
+        .result-content td {
+            color: #cbd5e1;
+        }
+
+        .result-content hr {
+            border: none;
+            border-top: 1px solid #34425c;
+            margin: 22px 0;
+        }
+
+        .result-content a {
+            color: #a78bfa;
+        }
+
+        .loading-message {
+            color: #c4b5fd;
+            padding: 15px 0;
+        }
+
+        .features {
+            padding: 75px 20px;
+            text-align: center;
+        }
+
+        .features h2 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .features > p {
+            color: #9ca9bd;
+            font-size: 14px;
+        }
+
+        .feature-grid {
+            max-width: 1050px;
+            margin: 40px auto 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature {
+            background: #111a2e;
+            border: 1px solid #27344e;
+            padding: 28px;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .feature-icon {
+            font-size: 27px;
+            margin-bottom: 18px;
+        }
+
+        .feature h3 {
+            font-size: 17px;
+            margin-bottom: 12px;
+        }
+
+        .feature p {
+            color: #9ca9bd;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        footer {
+            border-top: 1px solid #202940;
+            padding: 25px 20px;
+            text-align: center;
+            color: #7e8ba1;
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                padding: 20px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .hero {
+                padding: 55px 20px 35px;
+            }
+
+            .review-card {
+                padding: 18px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-area {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .review-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CodeSense <span>AI.</span></div>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#review">Code Review</a>
+        <a href="#features">Features</a>
+    </nav>
+
+    <a href="#review" class="nav-button">Get Started</a>
+</header>
+
+<section class="hero">
+    <div class="tag">✦ Intelligent AI Code Analysis</div>
+
+    <h1>
+        Write Better Code.<br>
+        <span>Build Smarter Solutions.</span>
+    </h1>
+
+    <p>
+        Analyze your code, identify potential bugs, understand
+        complexity and discover smarter ways to improve your
+        programming with CodeSense AI.
+    </p>
+</section>
+
+<main class="container" id="review">
+
+    <div class="review-card">
+
+        <div class="section-heading">
+            <div>
+                <h2>Code Review Workspace</h2>
+                <p>Submit your source code for intelligent analysis.</p>
+            </div>
+
+            <div class="status">● Ready to Review</div>
+        </div>
+
+        <div class="editor-toolbar">
+            <span>⌘ &nbsp; Code Editor</span>
+
+            <select id="language">
+                <option value="Java">Java</option>
+                <option value="Python">Python</option>
+                <option value="JavaScript">JavaScript</option>
+                <option value="C">C</option>
+                <option value="C++">C++</option>
+            </select>
+        </div>
+
+        <textarea id="code" placeholder="// Paste your code here..."></textarea>
+
+        <div class="action-area">
+            <span class="hint">
+                Select your programming language and enter your code.
+            </span>
+
+            <button class="review-button" id="reviewButton" onclick="reviewCode()">
+                ✦ Analyze My Code
+            </button>
+        </div>
+
+        <div class="result-card" id="result">
+            <h3>✦ AI Analysis Result</h3>
+            <div class="result-content" id="message"></div>
+        </div>
+
+    </div>
+</main>
+
+<section class="features" id="features">
+
+    <h2>Powerful Code Intelligence</h2>
+    <p>Everything you need to understand and improve your code.</p>
+
+    <div class="feature-grid">
+
+        <div class="feature">
+            <div class="feature-icon">🐞</div>
+            <h3>Bug Detection</h3>
+            <p>Identify potential coding errors and understand problems in your source code.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">⚡</div>
+            <h3>Complexity Analysis</h3>
+            <p>Understand the time and space complexity of your algorithms.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">💡</div>
+            <h3>Smart Suggestions</h3>
+            <p>Discover optimization opportunities and improve your coding practices.</p>
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    © 2026 CodeSense AI. Built to make coding smarter.
+</footer>
+
+<!-- Markdown formatting libraries -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<script>
+
+async function reviewCode() {
+
+    const code = document.getElementById("code").value;
+    const language = document.getElementById("language").value;
+
+    const result = document.getElementById("result");
+    const message = document.getElementById("message");
+    const button = document.getElementById("reviewButton");
+
+    if (code.trim() === "") {
+        result.style.display = "block";
+        message.textContent = "Please enter your code first.";
+        return;
+    }
+
+    button.disabled = true;
+    button.innerText = "Analyzing...";
+    result.style.display = "block";
+    message.innerHTML = '<div class="loading-message">✦ AI is reviewing your code. Please wait...</div>';
+
+    try {
+
+        const response = await fetch("/api/review", {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain"
+            },
+            body: code
+        });
+
+        if (!response.ok) {
+            throw new Error("Backend request failed: " + response.status);
+        }
+
+        const data = await response.text();
+
+        // Convert AI Markdown response into formatted HTML
+        const formattedHTML = marked.parse(data);
+
+        // Sanitize the HTML before displaying it
+        message.innerHTML = DOMPurify.sanitize(formattedHTML);
+
+    } catch (error) {
+
+        message.textContent =
+            "Unable to complete the AI review. Please check your backend and try again.";
+
+        console.error("Code review error:", error);
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "✦ Analyze My Code";
+
+    }
+}
+
+</script>
+
+</body>
+</html>
